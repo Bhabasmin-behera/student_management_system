@@ -73,102 +73,287 @@ function StudentList({ students, fetchStudents }) {
     };
 
     const handleEditMark = async (
-  studentId,
-  mark
-) => {
+        studentId,
+        mark
+    ) => {
 
-  const { value: formValues } =
-    await Swal.fire({
-      title: "Edit Mark",
+        const { value: formValues } =
+            await Swal.fire({
+                title: "Edit Mark",
 
-      html: `
+                html: `
+      <input
+        id="subject"
+        class="swal2-input"
+        placeholder="Subject"
+        value="${mark.subject}"
+      />
+
+      <input
+        id="marks"
+        class="swal2-input"
+        placeholder="Marks"
+        value="${mark.marks}"
+      />
+    `,
+
+                focusConfirm: false,
+
+                showCancelButton: true,
+
+                confirmButtonText:
+                    "Update",
+
+                cancelButtonText:
+                    "Cancel",
+
+                preConfirm: () => {
+
+                    return {
+
+                        subject:
+                            document.getElementById(
+                                "subject"
+                            ).value,
+
+                        marks:
+                            document.getElementById(
+                                "marks"
+                            ).value,
+
+                    };
+
+                },
+            });
+
+        if (!formValues) return;
+
+        try {
+
+            const res = await API.get(
+                `/students/${studentId}`
+            );
+
+            const student =
+                res.data.data;
+
+            const updatedMarks =
+                student.marks.map((m) => {
+
+                    if (
+                        m.subject === mark.subject
+                    ) {
+                        return formValues;
+                    }
+
+                    return m;
+                });
+
+            await API.put(
+                `/students/${studentId}`,
+                {
+                    name: student.name,
+                    email: student.email,
+                    age: student.age,
+                    marks: updatedMarks,
+                }
+            );
+
+            Swal.fire(
+                "Success",
+                "Mark Updated",
+                "success"
+            );
+
+            setSelectedMarks((prev) => ({
+                ...prev,
+                [studentId]:
+                    updatedMarks,
+            }));
+
+        } catch (error) {
+
+            Swal.fire(
+                "Error",
+                "Update failed",
+                "error"
+            );
+
+        }
+    };
+    const handleDeleteMark = async (
+        studentId,
+        mark
+    ) => {
+
+        const result = await Swal.fire({
+            title: "Are you sure?",
+
+            text:
+                "This mark will be deleted",
+
+            icon: "warning",
+
+            showCancelButton: true,
+
+            confirmButtonText:
+                "Yes, Delete",
+
+            cancelButtonText:
+                "Cancel",
+        });
+
+        if (!result.isConfirmed) {
+            return;
+        }
+
+        try {
+
+            const res = await API.get(
+                `/students/${studentId}`
+            );
+
+            const student =
+                res.data.data;
+
+            const updatedMarks =
+                student.marks.filter(
+                    (m) =>
+                        !(
+                            m.subject ===
+                            mark.subject &&
+                            m.marks ===
+                            mark.marks
+                        )
+                );
+
+            await API.put(
+                `/students/${studentId}`,
+                {
+                    name: student.name,
+                    email: student.email,
+                    age: student.age,
+                    marks: updatedMarks,
+                }
+            );
+
+            Swal.fire(
+                "Deleted",
+                "Mark deleted successfully",
+                "success"
+            );
+
+            setSelectedMarks((prev) => ({
+                ...prev,
+                [studentId]:
+                    updatedMarks,
+            }));
+
+        } catch (error) {
+
+            Swal.fire(
+                "Error",
+                "Delete failed",
+                "error"
+            );
+
+        }
+    };
+
+
+    const handleAddMark = async (
+        studentId
+    ) => {
+
+        const { value: formValues } =
+            await Swal.fire({
+                title: "Add Mark",
+
+                html: `
         <input
           id="subject"
           class="swal2-input"
           placeholder="Subject"
-          value="${mark.subject}"
         />
 
         <input
           id="marks"
           class="swal2-input"
           placeholder="Marks"
-          value="${mark.marks}"
         />
       `,
 
-      focusConfirm: false,
+                focusConfirm: false,
 
-      preConfirm: () => {
-        return {
-          subject:
-            document.getElementById(
-              "subject"
-            ).value,
+                preConfirm: () => {
 
-          marks:
-            document.getElementById(
-              "marks"
-            ).value,
-        };
-      },
-    });
+                    return {
 
-  if (!formValues) return;
+                        subject:
+                            document.getElementById(
+                                "subject"
+                            ).value,
 
-  try {
+                        marks:
+                            document.getElementById(
+                                "marks"
+                            ).value,
 
-    const res = await API.get(
-      `/students/${studentId}`
-    );
+                    };
 
-    const student =
-      res.data.data;
+                },
+            });
 
-    const updatedMarks =
-      student.marks.map((m) => {
+        if (!formValues) return;
 
-        if (
-          m.subject === mark.subject
-        ) {
-          return formValues;
+        try {
+
+            const res = await API.get(
+                `/students/${studentId}`
+            );
+
+            const student =
+                res.data.data;
+
+            const updatedMarks = [
+                ...student.marks,
+                formValues,
+            ];
+
+            await API.put(
+                `/students/${studentId}`,
+                {
+                    name: student.name,
+                    email: student.email,
+                    age: student.age,
+                    marks: updatedMarks,
+                }
+            );
+
+            Swal.fire(
+                "Success",
+                "Mark added successfully",
+                "success"
+            );
+
+            setSelectedMarks((prev) => ({
+                ...prev,
+
+                [studentId]:
+                    updatedMarks,
+            }));
+
+        } catch (error) {
+
+            Swal.fire(
+                "Error",
+                "Failed to add mark",
+                "error"
+            );
+
         }
+    };
 
-        return m;
-      });
-
-    await API.put(
-      `/students/${studentId}`,
-      {
-        name: student.name,
-        email: student.email,
-        age: student.age,
-        marks: updatedMarks,
-      }
-    );
-
-    Swal.fire(
-      "Success",
-      "Mark Updated",
-      "success"
-    );
-
-    setSelectedMarks((prev) => ({
-      ...prev,
-      [studentId]:
-        updatedMarks,
-    }));
-
-  } catch (error) {
-
-    Swal.fire(
-      "Error",
-      "Update failed",
-      "error"
-    );
-
-  }
-};
 
     return (
         <table className="table table-bordered">
@@ -192,18 +377,31 @@ function StudentList({ students, fetchStudents }) {
                         <td>{student.age}</td>
 
                         <td>
-                            <button
-                                className="btn btn-info btn-sm"
-                                onClick={() =>
-                                    handleViewMarks(student.id)
-                                }
-                            >
-                                {loadingId === student.id
-                                    ? "Loading..."
-                                    : selectedMarks[student.id]
-                                        ? "Hide Marks"
-                                        : "View Marks"}
-                            </button>
+                            <div className="d-flex gap-2">
+
+                                <button
+                                    className="btn btn-info btn-sm"
+                                    onClick={() =>
+                                        handleViewMarks(student.id)
+                                    }
+                                >
+                                    {loadingId === student.id
+                                        ? "Loading..."
+                                        : selectedMarks[student.id]
+                                            ? "Hide Marks"
+                                            : "View Marks"}
+                                </button>
+
+                                <button
+                                    className="btn btn-primary btn-sm"
+                                    onClick={() =>
+                                        handleAddMark(student.id)
+                                    }
+                                >
+                                    Add Mark
+                                </button>
+
+                            </div>
 
                             {selectedMarks[student.id] && (
                                 <div className="mt-2">
@@ -223,17 +421,34 @@ function StudentList({ students, fetchStudents }) {
                                                     : {mark.marks}
                                                 </div>
 
-                                                <button
-                                                    className="btn btn-warning btn-sm mt-2"
-                                                    onClick={() =>
-                                                        handleEditMark(
-                                                            student.id,
-                                                            mark
-                                                        )
-                                                    }
-                                                >
-                                                    Edit Mark
-                                                </button>
+                                                <div className="mt-2">
+
+                                                    <button
+                                                        className="btn btn-warning btn-sm me-2"
+                                                        onClick={() =>
+                                                            handleEditMark(
+                                                                student.id,
+                                                                mark
+                                                            )
+                                                        }
+                                                    >
+                                                        Update Mark
+                                                    </button>
+
+                                                    <button
+                                                        className="btn btn-danger btn-sm"
+                                                        onClick={() =>
+                                                            handleDeleteMark(
+                                                                student.id,
+                                                                mark
+                                                            )
+                                                        }
+                                                    >
+                                                        Delete Mark
+                                                    </button>
+
+
+                                                </div>
 
                                             </div>
 

@@ -57,22 +57,62 @@ exports.getStudentById = async (req, res) => {
   }
 };
 
-exports.updateStudent = async (req, res) => {
+// exports.updateStudent = async (req, res) => {
+//   try {
+//     const student = await studentModel.updateStudent(
+//       req.params.id,
+//       req.body
+//     );
+
+//     res.json({
+//       success: true,
+//       data: student,
+//     });
+//   } catch (error) {
+//     res.status(500).json({
+//       success: false,
+//       message: error.message,
+//     });
+//   }
+// };
+
+exports.updateStudent = async (
+  req,
+  res
+) => {
+
   try {
-    const student = await studentModel.updateStudent(
-      req.params.id,
-      req.body
+
+    const { id } = req.params;
+
+    const {
+      name,
+      email,
+      age,
+      marks,
+    } = req.body;
+
+    await studentModel.updateStudent(
+      id,
+      name,
+      email,
+      age,
+      marks
     );
 
     res.json({
       success: true,
-      data: student,
+      message:
+        "Student updated successfully",
     });
+
   } catch (error) {
+
     res.status(500).json({
       success: false,
       message: error.message,
     });
+
   }
 };
 

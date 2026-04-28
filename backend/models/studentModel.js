@@ -68,18 +68,87 @@ exports.getStudentById = async (id) => {
   };
 };
 
-exports.updateStudent = async (id, data) => {
-  const { name, email, age } = data;
+// exports.updateStudent = async (id, data) => {
+//   const { name, email, age } = data;
 
-  const result = await db.query(
-    `UPDATE student_schema.students
-     SET name = $1, email = $2, age = $3
-     WHERE id = $4
-     RETURNING *`,
-    [name, email, age, id]
+//   const result = await db.query(
+//     `UPDATE student_schema.students
+//      SET name = $1, email = $2, age = $3
+//      WHERE id = $4
+//      RETURNING *`,
+//     [name, email, age, id]
+//   );
+
+//   return result.rows[0];
+// };
+
+
+exports.updateStudent = async (
+  id,
+  name,
+  email,
+  age,
+  marks
+) => {
+
+  // update student
+
+  await db.query(
+    `
+    UPDATE student_schema.students
+    SET
+      name = $1,
+      email = $2,
+      age = $3
+    WHERE id = $4
+    `,
+    [
+      name,
+      email,
+      age,
+      id,
+    ]
   );
 
-  return result.rows[0];
+  // delete old marks
+
+  await db.query(
+    `
+    DELETE FROM student_schema.marks
+    WHERE student_id = $1
+    `,
+    [id]
+  );
+
+  // insert updated marks
+
+  if (
+    marks &&
+    marks.length > 0
+  ) {
+
+    for (let mark of marks) {
+
+      await db.query(
+        `
+        INSERT INTO student_schema.marks (
+          student_id,
+          subject,
+          marks
+        )
+        VALUES ($1, $2, $3)
+        `,
+        [
+          id,
+          mark.subject,
+          mark.marks,
+        ]
+      );
+
+    }
+
+  }
+
 };
 
 exports.deleteStudent = async (id) => {
